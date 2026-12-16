@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LocaleToggle, useLocale } from "@/shared/locale";
+import { LocaleToggle } from "@/shared/locale";
 import { cn } from "@/shared/cn";
 import { useSession } from "@/widgets/auth/session-context";
 
 export function TrackNav() {
   const pathname = usePathname();
-  const { locale } = useLocale();
-  const { user, tracks, logout } = useSession();
+  const { user, logout } = useSession();
 
   if (pathname === "/login") return null;
 
@@ -22,25 +21,6 @@ export function TrackNav() {
         >
           Tracks
         </Link>
-        <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
-          {tracks.map((track) => {
-            const href = `/${track.slug}`;
-            const active = pathname === href;
-            return (
-              <Link
-                key={track.slug}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "shrink-0 rounded-lg px-2.5 py-1.5 text-sm transition",
-                  active ? "bg-accent text-white" : "text-muted hover:text-ink",
-                )}
-              >
-                {track.nav[locale]}
-              </Link>
-            );
-          })}
-        </nav>
         <div className="ml-auto flex items-center gap-2">
           {user?.role === "admin" && (
             <Link
