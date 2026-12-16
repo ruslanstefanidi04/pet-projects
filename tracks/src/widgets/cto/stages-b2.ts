@@ -24,7 +24,7 @@ export const stagesB2: StageDef[] = [
     },
     practice: {
       label: { ru: "Один статус стейкхолдеру", en: "One stakeholder status" },
-      href: "https://www.atlassian.com/work-management/project-management/status-reports",
+      href: "https://www.atlassian.com/agile/project-management/status-report",
       note: {
         ru: "Заметки про status reports. Практика: одно реальное или учебное письмо/док.",
         en: "Notes on status reports. Practice: one real or practice note/doc.",

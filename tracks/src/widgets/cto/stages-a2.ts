@@ -24,7 +24,7 @@ export const stagesA2: StageDef[] = [
     },
     practice: {
       label: { ru: "Одно ретро", en: "One retro" },
-      href: "https://retrospectivewiki.org/index.php?title=Main_Page",
+      href: "https://www.retrospectivewiki.org/",
       note: {
         ru: "Форматы ретро. Практика на своей команде или учебной группе пет-проекта.",
         en: "Retro formats. Practice on your team or a pet-project group.",
@@ -112,7 +112,7 @@ export const stagesA2: StageDef[] = [
     },
     source: {
       label: { ru: "Shape Up - betting", en: "Shape Up - betting" },
-      href: "https://basecamp.com/shapeup/1.5-chapter-05",
+      href: "https://basecamp.com/shapeup/2.2-chapter-08",
       note: {
         ru: "Глава про betting table. Идея ставок и отказа, не обязанность внедрять Shape Up целиком.",
         en: "The betting table chapter. The idea of bets and refusal, not a duty to adopt all of Shape Up.",

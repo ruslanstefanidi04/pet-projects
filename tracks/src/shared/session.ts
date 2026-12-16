@@ -1,11 +1,11 @@
 import { Redis } from "@upstash/redis";
 import type { PublicUser, SessionRecord, UserRecord, UserRole } from "@/shared/auth-types";
+import { redisCredentials } from "@/shared/redis-env";
 
 export const SESSION_COOKIE = "tracks_session";
 
 function redis() {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const { url, token } = redisCredentials();
   if (!url || !token) return null;
   return new Redis({ url, token });
 }

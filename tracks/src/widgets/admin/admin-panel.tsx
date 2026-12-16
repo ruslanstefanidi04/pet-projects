@@ -35,21 +35,30 @@ export function AdminPanel() {
   const [rows, setRows] = useState<ProgressRow[]>([]);
   const [dynamic, setDynamic] = useState<DynamicDetail[]>([]);
   const [error, setError] = useState("");
+  const [ok, setOk] = useState("");
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
+  const [ownPass, setOwnPass] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [meId, setMeId] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
   const reload = useCallback(async () => {
     setError("");
-    const [uRes, pRes, tRes] = await Promise.all([
+    const [uRes, pRes, tRes, meRes] = await Promise.all([
       fetch("/api/admin/users"),
       fetch("/api/admin/progress"),
       fetch("/api/admin/tracks"),
+      fetch("/api/auth/me"),
     ]);
     if (!uRes.ok || !pRes.ok || !tRes.ok) {
       setError("Не удалось загрузить");
       return;
+    }
+    if (meRes.ok) {
+      const meData = (await meRes.json()) as { user?: { id: string } };
+      if (meData.user?.id) setMeId(meData.user.id);
     }
     const uData = (await uRes.json()) as { users: PublicUser[] };
     const pData = (await pRes.json()) as { tracks: TrackMeta[]; rows: ProgressRow[] };
@@ -109,19 +118,25 @@ export function AdminPanel() {
     await reload();
   }
 
-  async function resetPassword(user: PublicUser) {
-    const next = window.prompt(`Новый пароль для ${user.login}`);
-    if (!next) return;
-    const res = await fetch(`/api/admin/users/${user.id}`, {
+  async function changePassword(id: string, next: string, clear: () => void) {
+    setError("");
+    setOk("");
+    if (next.length < 6) {
+      setError("Пароль от 6 символов");
+      return;
+    }
+    const res = await fetch(`/api/admin/users/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password: next }),
     });
+    const data = (await res.json()) as { error?: string };
     if (!res.ok) {
-      const data = (await res.json()) as { error?: string };
       setError(data.error || "Ошибка");
       return;
     }
+    clear();
+    setOk("Пароль обновлён");
   }
 
   async function removeUser(user: PublicUser) {
@@ -210,9 +225,37 @@ export function AdminPanel() {
       </div>
 
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {ok && <p className="text-sm text-accent">{ok}</p>}
 
       {tab === "users" && (
         <div className="space-y-6">
+          <form
+            className="space-y-4 rounded-3xl border border-edge bg-panel p-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void changePassword(meId, ownPass, () => setOwnPass(""));
+            }}
+          >
+            <h2 className="font-display text-2xl leading-none">Свой пароль</h2>
+            <label className="block space-y-1">
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Новый пароль</span>
+              <input
+                type="password"
+                value={ownPass}
+                onChange={(e) => setOwnPass(e.target.value)}
+                autoComplete="new-password"
+                className="w-full rounded-2xl border border-edge bg-surface/40 px-3 py-2.5 text-sm outline-none focus:border-accent"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={!meId}
+              className="rounded-2xl bg-accent px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+            >
+              Сменить
+            </button>
+          </form>
+
           <form onSubmit={createAccount} className="space-y-4 rounded-3xl border border-edge bg-panel p-5">
             <h2 className="font-display text-2xl leading-none">Новый аккаунт</h2>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -266,13 +309,24 @@ export function AdminPanel() {
                     <div className="font-medium">{user.login}</div>
                     <div className="font-mono text-xs text-muted">{user.role}</div>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="password"
+                      value={drafts[user.id] ?? ""}
+                      onChange={(e) => setDrafts((prev) => ({ ...prev, [user.id]: e.target.value }))}
+                      autoComplete="new-password"
+                      className="w-36 rounded-xl border border-edge bg-surface/40 px-2.5 py-1.5 text-sm outline-none focus:border-accent"
+                    />
                     <button
                       type="button"
-                      onClick={() => void resetPassword(user)}
+                      onClick={() =>
+                        void changePassword(user.id, drafts[user.id] ?? "", () =>
+                          setDrafts((prev) => ({ ...prev, [user.id]: "" })),
+                        )
+                      }
                       className="text-sm text-muted underline-offset-2 hover:text-ink hover:underline"
                     >
-                      Пароль
+                      Сменить
                     </button>
                     {user.role !== "admin" && (
                       <button
@@ -316,35 +370,41 @@ export function AdminPanel() {
       )}
 
       {tab === "progress" && (
-        <div className="overflow-x-auto rounded-3xl border border-edge bg-panel">
-          <table className="min-w-full text-left text-sm">
-            <thead className="border-b border-edge font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-              <tr>
-                <th className="px-4 py-3">Юзер</th>
-                {tracks.map((track) => (
-                  <th key={track.slug} className="px-4 py-3">
-                    {track.nav.ru}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.user.id} className="border-b border-edge last:border-0">
-                  <td className="px-4 py-3 font-medium">{row.user.login}</td>
-                  {tracks.map((track) => {
-                    const cell = row.progress[track.slug] ?? { done: 0, total: 0 };
-                    return (
-                      <td key={track.slug} className="px-4 py-3 font-mono text-muted">
-                        {cell.done} / {cell.total}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="space-y-3">
+          {rows.map((row) => {
+            const allowed = tracks.filter(
+              (track) => row.user.role === "admin" || row.user.trackSlugs.includes(track.slug),
+            );
+            return (
+              <li key={row.user.id} className="rounded-3xl border border-edge bg-panel p-4 md:p-5">
+                <div className="font-medium">{row.user.login}</div>
+                {allowed.length === 0 ? (
+                  <p className="mt-3 text-sm text-muted">Пусто</p>
+                ) : (
+                  <ul className="mt-4 space-y-4">
+                    {allowed.map((track) => {
+                      const cell = row.progress[track.slug] ?? { done: 0, total: 0 };
+                      const pct = cell.total > 0 ? Math.min(100, Math.round((cell.done / cell.total) * 100)) : 0;
+                      return (
+                        <li key={track.slug}>
+                          <div className="flex items-baseline justify-between gap-3">
+                            <span className="text-sm">{track.nav.ru}</span>
+                            <span className="font-mono text-xs text-muted">
+                              {cell.done} / {cell.total}
+                            </span>
+                          </div>
+                          <div className="mt-2 h-2 overflow-hidden rounded-full bg-edge">
+                            <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       {tab === "tracks" && (
@@ -367,6 +427,9 @@ export function AdminPanel() {
               />
             </label>
           </div>
+          <p className="text-sm text-muted">
+            Шаблон: гайд `_authoring` + плотный пример как у CTO. При импорте гайд срезается.
+          </p>
           <ul className="space-y-2">
             {tracks.map((track) => (
               <li

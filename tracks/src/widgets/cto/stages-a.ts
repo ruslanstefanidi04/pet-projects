@@ -120,7 +120,7 @@ export const stagesA: StageDef[] = [
     },
     practice: {
       label: { ru: "Три сессии", en: "Three sessions" },
-      href: "https://managertools.com/podcasts/basics/",
+      href: "https://www.manager-tools.com/2024/04/manager-tools-one-ones-updated-part-1",
       note: {
         ru: "Manager Tools Basics (обзор тем). Практика - на своей команде или учебном партнёре. Секреты людей в файл не кладёшь.",
         en: "Manager Tools Basics overview. Practice on your team or a practice partner. Do not put people's secrets in the file.",
@@ -216,7 +216,7 @@ export const stagesA: StageDef[] = [
     },
     practice: {
       label: { ru: "Scorecard одной роли", en: "One role scorecard" },
-      href: "https://www.ycombinator.com/library/8m-how-to-hire",
+      href: "https://www.ycombinator.com/library/4H-how-to-hire-your-first-engineer",
       note: {
         ru: "YC How to Hire как доп. взгляд. Практика: закрытая вакансия или учебная роль в пет-проекте.",
         en: "YC How to Hire as a second view. Practice: a real closed role or a pet-project role.",

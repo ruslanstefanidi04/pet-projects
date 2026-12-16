@@ -1,11 +1,12 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { useSession } from "@/widgets/auth/session-context";
 
 export function LoginForm() {
-  const router = useRouter();
   const params = useSearchParams();
+  const { refresh } = useSession();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -27,9 +28,9 @@ export function LoginForm() {
         setBusy(false);
         return;
       }
+      await refresh();
       const next = params.get("next") || "/";
-      router.replace(next.startsWith("/") ? next : "/");
-      router.refresh();
+      window.location.assign(next.startsWith("/") ? next : "/");
     } catch {
       setError("Сеть");
       setBusy(false);

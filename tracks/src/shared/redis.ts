@@ -1,18 +1,16 @@
 import { Redis } from "@upstash/redis";
+import { redisCredentials, redisConfigured } from "@/shared/redis-env";
 
 let client: Redis | null = null;
 
+export { redisConfigured };
+
 export function getRedis() {
   if (client) return client;
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const { url, token } = redisCredentials();
   if (!url || !token) {
-    throw new Error("UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN missing");
+    throw new Error("Redis REST url/token missing");
   }
   client = new Redis({ url, token });
   return client;
-}
-
-export function redisConfigured() {
-  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
 }

@@ -4,6 +4,7 @@ import { packToCopy } from "@/shared/track-pack";
 import { getDynamicPack, listDynamicSlugs } from "@/shared/track-store";
 import { appliedCopy } from "@/widgets/applied/roadmap";
 import { contourCopy } from "@/widgets/contour/roadmap";
+import { affiliateCopy } from "@/widgets/affiliate/roadmap";
 import { ctoCopy } from "@/widgets/cto/roadmap";
 
 export type StaticTrack = {
@@ -31,6 +32,12 @@ export const staticTracks: StaticTrack[] = [
     kind: "static",
     nav: { ru: "Лидерство", en: "Leadership" },
     load: ctoCopy,
+  },
+  {
+    slug: "affiliate",
+    kind: "static",
+    nav: { ru: "Аффилейт", en: "Affiliate" },
+    load: affiliateCopy,
   },
 ];
 

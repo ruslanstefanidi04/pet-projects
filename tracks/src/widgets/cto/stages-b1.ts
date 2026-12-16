@@ -16,7 +16,7 @@ export const stagesB1: StageDef[] = [
     },
     source: {
       label: { ru: "Shape Up - shaping", en: "Shape Up - shaping" },
-      href: "https://basecamp.com/shapeup/1.3-chapter-03",
+      href: "https://basecamp.com/shapeup/1.2-chapter-03",
       note: {
         ru: "Глава про shaping. Идея appetite и границ, не обязанность копировать термины.",
         en: "The shaping chapter. Appetite and boundaries, not a duty to copy the terms.",
@@ -24,7 +24,7 @@ export const stagesB1: StageDef[] = [
     },
     practice: {
       label: { ru: "Один brief", en: "One brief" },
-      href: "https://basecamp.com/shapeup/1.4-chapter-04",
+      href: "https://basecamp.com/shapeup/1.3-chapter-04",
       note: {
         ru: "Advanced elements of shaping. Практика: brief на реальную или учебную фичу.",
         en: "Advanced elements of shaping. Practice: a brief for a real or practice feature.",
@@ -120,7 +120,7 @@ export const stagesB1: StageDef[] = [
     },
     practice: {
       label: { ru: "Один ADR", en: "One ADR" },
-      href: "https://github.com/src_yankee/architecture-decision-record",
+      href: "https://github.com/joelparkerhenderson/architecture-decision-record",
       note: {
         ru: "Примеры ADR. Практика: решение по стеку, хранилищу или границе сервиса на своём проекте.",
         en: "ADR examples. Practice: a stack, storage, or service-boundary decision on your project.",

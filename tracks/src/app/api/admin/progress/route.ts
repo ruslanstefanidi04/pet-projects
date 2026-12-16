@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getRequestUser, listUsers } from "@/shared/auth";
+import { getRequestUser, listUsers, userCanAccessTrack } from "@/shared/auth";
 import { loadProgress } from "@/shared/progress";
 import { listAllTrackMeta, topicCountForSlug } from "@/tracks/registry";
 
@@ -17,6 +17,7 @@ export async function GET() {
   for (const user of users) {
     const progress: Record<string, { done: number; total: number }> = {};
     for (const track of tracks) {
+      if (!userCanAccessTrack(user, track.slug)) continue;
       const store = await loadProgress(user.id, track.slug);
       progress[track.slug] = {
         done: store.checked.length,

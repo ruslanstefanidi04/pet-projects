@@ -17,9 +17,7 @@ export function TrackIndex() {
       <div className="mx-auto max-w-3xl px-4 py-12">
         <h1 className="font-display text-3xl">Пусто</h1>
         <p className="mt-2 text-sm text-muted">
-          {user?.role === "admin"
-            ? "Админу доступны все контуры после появления в реестре."
-            : "Админ ещё не выдал доступ к контуру."}
+          {user?.role === "admin" ? "Нет контуров в реестре." : "Админ ещё не выдал доступ."}
         </p>
       </div>
     );

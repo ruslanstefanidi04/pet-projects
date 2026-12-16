@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getRequestUser } from "@/shared/auth";
-import { countTopics, trackPackTemplate } from "@/shared/track-pack";
+import { countTopics, trackPackTemplate, type TrackPackDownload } from "@/shared/track-pack";
 import { deleteDynamicPack, importTrackPack, listDynamicSlugs, getDynamicPack } from "@/shared/track-store";
 import { listAllTrackMeta, staticSlugs } from "@/tracks/registry";
 
@@ -11,7 +11,8 @@ export async function GET(req: Request) {
   }
   const url = new URL(req.url);
   if (url.searchParams.get("template") === "1") {
-    return NextResponse.json(trackPackTemplate());
+    const template: TrackPackDownload = trackPackTemplate();
+    return NextResponse.json(template);
   }
   const tracks = await listAllTrackMeta();
   const dynamic = await listDynamicSlugs();
