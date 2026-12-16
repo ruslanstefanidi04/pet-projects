@@ -6,6 +6,8 @@ import { appliedCopy } from "@/widgets/applied/roadmap";
 import { contourCopy } from "@/widgets/contour/roadmap";
 import { affiliateCopy } from "@/widgets/affiliate/roadmap";
 import { ctoCopy } from "@/widgets/cto/roadmap";
+import { productOpsCopy } from "@/widgets/product-ops/roadmap";
+import { studyCopy } from "@/widgets/study/roadmap";
 
 export type StaticTrack = {
   slug: string;
@@ -15,6 +17,12 @@ export type StaticTrack = {
 };
 
 export const staticTracks: StaticTrack[] = [
+  {
+    slug: "study",
+    kind: "static",
+    nav: { ru: "Учёба", en: "Study" },
+    load: studyCopy,
+  },
   {
     slug: "applied",
     kind: "static",
@@ -38,6 +46,12 @@ export const staticTracks: StaticTrack[] = [
     kind: "static",
     nav: { ru: "Аффилейт", en: "Affiliate" },
     load: affiliateCopy,
+  },
+  {
+    slug: "product-ops",
+    kind: "static",
+    nav: { ru: "Продакт-опс", en: "Product ops" },
+    load: productOpsCopy,
   },
 ];
 
